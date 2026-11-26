@@ -64,3 +64,22 @@ it('marca la portada con la academia y sus preguntas frecuentes', function () {
 it('deja fuera del índice las páginas privadas', function () {
     $this->get('/login')->assertSee('<meta name="robots" content="noindex, nofollow">', false);
 });
+
+it('redirige con 301 las URLs viejas /?clase= a la página de la clase', function () {
+    $this->get('/?clase=bateria')->assertStatus(301)->assertRedirect('/clases/bateria');
+    $this->get('/?clase=no-existe')->assertStatus(301)->assertRedirect('/');
+});
+
+it('muestra el texto propio de la clase y lo usa en el JSON-LD', function () {
+    $this->get('/clases/bateria')
+        ->assertOk()
+        ->assertSee('Rudimentos', false)
+        ->assertSee('"description":"La batería es el corazón de cualquier banda', false)
+        ->assertDontSee('noindex', false);
+});
+
+it('no publica en el sitemap URLs con parámetros ni el login', function () {
+    $this->get('/sitemap.xml')
+        ->assertDontSee('?clase=', false)
+        ->assertDontSee('/login', false);
+});

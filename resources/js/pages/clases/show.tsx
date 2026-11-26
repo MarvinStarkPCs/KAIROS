@@ -24,8 +24,18 @@ interface Program {
     schedules: { days: string; time: string }[];
 }
 
+/** Texto propio de la clase, de config/clases.php. */
+interface Content {
+    lead: string;
+    audience: string;
+    learn: string[];
+    levels: string;
+    modality: string;
+}
+
 interface Props {
     program: Program;
+    content: Content | null;
     otherPrograms: Pick<Program, 'slug' | 'label' | 'icon' | 'color'>[];
     faq: [string, string][];
     modalities: { name: string; ages: string; amount: number }[];
@@ -116,6 +126,7 @@ const titleSize = (title: string) => {
 
 export default function ClaseShow({
     program,
+    content,
     otherPrograms,
     faq,
     modalities,
@@ -128,7 +139,8 @@ export default function ClaseShow({
     const title = `Clases de ${program.label} en Ocaña`;
     const blocks = toBlocks(program.description);
     const schedules = sortSchedules(program.schedules);
-    const bookHref = `/?clase=${program.slug}#formulario-clase-gratis`;
+    // Ancla y no ?clase=: así la portada deja elegida la clase sin crear otra URL rastreable.
+    const bookHref = `/#reservar-${program.slug}`;
     const allPrograms = [program, ...otherPrograms].sort((a, b) =>
         a.label.localeCompare(b.label, 'es'),
     );
@@ -281,6 +293,11 @@ export default function ClaseShow({
                                 data-reveal
                                 className="flex max-w-prose flex-col gap-5 text-lg leading-relaxed"
                             >
+                                {content && (
+                                    <p className="text-xl leading-relaxed">
+                                        {content.lead}
+                                    </p>
+                                )}
                                 {blocks.length > 0 ? (
                                     blocks.map((block, i) =>
                                         block.type === 'p' ? (
@@ -315,6 +332,70 @@ export default function ClaseShow({
                             </div>
                         </div>
                     </section>
+
+                    {content && (
+                        <section
+                            aria-labelledby="aprender-title"
+                            className="py-24 sm:py-36"
+                        >
+                            <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+                                <h2
+                                    id="aprender-title"
+                                    data-reveal
+                                    className="section-title lg:sticky lg:top-32 lg:self-start"
+                                >
+                                    Qué vas a aprender
+                                </h2>
+                                <div
+                                    data-reveal
+                                    className="flex max-w-prose flex-col gap-12 text-lg leading-relaxed"
+                                >
+                                    <ul className="flex flex-col gap-3">
+                                        {content.learn.map((item) => (
+                                            <li
+                                                key={item}
+                                                className="flex gap-3"
+                                            >
+                                                <span
+                                                    aria-hidden
+                                                    className="mt-[0.6em] h-2 w-2 shrink-0 rounded-full bg-[var(--gold)]"
+                                                />
+                                                {item}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <div>
+                                        <h3 className="t-h3">
+                                            ¿A quién va dirigida?
+                                        </h3>
+                                        <p className="mt-3">
+                                            {content.audience}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <h3 className="t-h3">Niveles</h3>
+                                        <p className="mt-3">{content.levels}</p>
+                                    </div>
+                                    <div>
+                                        <h3 className="t-h3">Modalidad</h3>
+                                        <p className="mt-3">
+                                            {content.modality}
+                                        </p>
+                                    </div>
+                                    <a
+                                        href={bookHref}
+                                        className="btn btn-gold btn-lg group self-start"
+                                    >
+                                        Inscríbete a tu clase gratis
+                                        <ArrowRight
+                                            className="btn-arrow h-5 w-5"
+                                            aria-hidden
+                                        />
+                                    </a>
+                                </div>
+                            </div>
+                        </section>
+                    )}
 
                     {/* Horarios */}
                     <section

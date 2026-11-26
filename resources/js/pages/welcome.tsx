@@ -181,16 +181,24 @@ export default function Welcome() {
         nameInputRef.current?.focus({ preventScroll: true });
     };
 
-    // Las páginas /clases/{slug} enlazan con ?clase={slug}: la clase demo de ese instrumento llega elegida.
+    // Las páginas /clases/{slug} enlazan con /#reservar-{slug}: la clase demo de ese instrumento llega
+    // elegida y se salta al formulario. Es un ancla para no crear URLs rastreables (/?clase= pasa con 301).
     useEffect(() => {
-        const slug = new URLSearchParams(window.location.search).get('clase');
-        const program = academicPrograms.find((p) => p.slug === slug);
+        const reserve = decodeURIComponent(window.location.hash).match(
+            /^#reservar-([a-z0-9-]+)$/,
+        );
+        const program =
+            reserve && academicPrograms.find((p) => p.slug === reserve[1]);
         const demo = program && demoFor(program);
         if (demo) selectDemo(demo.name);
 
-        // Al llegar desde otra página con un ancla (/#programas), el navegador la busca antes de que
-        // React pinte la portada; se repite el salto ya con la página dibujada.
-        if (window.location.hash) {
+        if (reserve) {
+            document
+                .getElementById('formulario-clase-gratis')
+                ?.scrollIntoView();
+        } else if (window.location.hash) {
+            // Al llegar desde otra página con un ancla (/#programas), el navegador la busca antes de que
+            // React pinte la portada; se repite el salto ya con la página dibujada.
             document
                 .getElementById(
                     decodeURIComponent(window.location.hash.slice(1)),

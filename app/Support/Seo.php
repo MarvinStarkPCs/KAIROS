@@ -33,7 +33,7 @@ class Seo
             '@type' => 'Course',
             '@id' => config('seo.url').$path.'#curso',
             'name' => "Clases de {$program['label']}",
-            'description' => self::excerpt($program['description'] ?? "Programa de {$program['label']} para niños, jóvenes y adultos.", 300),
+            'description' => self::excerpt(self::content($program)['lead'] ?? $program['description'] ?? "Programa de {$program['label']} para niños, jóvenes y adultos.", 300),
             'url' => config('seo.url').$path,
             'inLanguage' => 'es',
             'provider' => self::orgRef(),
@@ -60,6 +60,12 @@ class Seo
             self::breadcrumbs([['Programas', '/#programas'], ["Clases de {$program['label']}", $path]]),
             self::faqPage(self::programFaq($program)),
         ]);
+    }
+
+    /** Texto propio de la página del programa (config/clases.php), o [] si no tiene. */
+    public static function content(array $program): array
+    {
+        return config("clases.{$program['slug']}", []);
     }
 
     /** Preguntas frecuentes de la portada. Se muestran en la página y se marcan como FAQPage. */

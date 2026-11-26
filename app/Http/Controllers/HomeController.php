@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AcademicProgram;
 use App\Support\PublicPrograms;
 use App\Support\Seo;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 
@@ -14,8 +15,15 @@ class HomeController extends Controller
      * Portada pública. Es la página que más visitan los bots, así que los programas
      * se cachean unos minutos en lugar de consultarse en cada visita.
      */
-    public function welcome()
+    public function welcome(Request $request)
     {
+        // Las URLs viejas /?clase={slug} (Google las rastreó) pasan con 301 a la página de la clase.
+        if ($request->has('clase')) {
+            $program = PublicPrograms::find((string) $request->query('clase'));
+
+            return redirect($program ? '/clases/'.$program['slug'] : '/', 301);
+        }
+
         return Inertia::render('welcome', [
             'demoPrograms' => Cache::remember('home.demo_programs', now()->addMinutes(5), fn () => $this->demoPrograms()),
             'academicPrograms' => PublicPrograms::all(),

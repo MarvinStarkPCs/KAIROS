@@ -23,6 +23,7 @@ class ClasesController extends Controller
                 ->reject(fn ($p) => $p['slug'] === $slug)
                 ->map(fn ($p) => ['slug' => $p['slug'], 'label' => $p['label'], 'icon' => $p['icon'], 'color' => $p['color']])
                 ->values(),
+            'content' => Seo::content($program) ?: null,
             'faq' => Seo::programFaq($program),
             'modalities' => Seo::modalities(),
             'discount' => Seo::siblingDiscount(),
