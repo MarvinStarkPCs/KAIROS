@@ -138,6 +138,7 @@ export default function Welcome() {
         phone: '',
         is_for_child: false,
         child_name: '',
+        student_age: '',
         instrument: '',
         preferred_schedule: '',
         message: '',
@@ -822,6 +823,42 @@ export default function Welcome() {
                                                 {errors.child_name && (
                                                     <p className="field-error">
                                                         {errors.child_name}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        )}
+
+                                        {data.is_for_child && (
+                                            <div className="appear">
+                                                <label
+                                                    htmlFor="student_age"
+                                                    className="field-label"
+                                                >
+                                                    Edad del niño/a (opcional)
+                                                </label>
+                                                <input
+                                                    id="student_age"
+                                                    type="number"
+                                                    inputMode="numeric"
+                                                    min={3}
+                                                    max={99}
+                                                    step={1}
+                                                    value={data.student_age}
+                                                    onChange={(e) =>
+                                                        setData(
+                                                            'student_age',
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    placeholder="Ej: 8"
+                                                    aria-invalid={
+                                                        !!errors.student_age
+                                                    }
+                                                    className="field"
+                                                />
+                                                {errors.student_age && (
+                                                    <p className="field-error">
+                                                        {errors.student_age}
                                                     </p>
                                                 )}
                                             </div>

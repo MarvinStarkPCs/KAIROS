@@ -17,6 +17,7 @@ interface DemoLead {
     phone: string;
     is_for_child: boolean;
     child_name: string | null;
+    student_age: number | null;
     instrument: string;
     preferred_schedule: string | null;
     message: string | null;
@@ -264,7 +265,13 @@ export default function Index({ leads, stats, filters }: Props) {
                                                 <div>
                                                     <p className="font-medium">{lead.name}</p>
                                                     {lead.is_for_child && lead.child_name && (
-                                                        <p className="text-sm text-muted-foreground">Para: {lead.child_name}</p>
+                                                        <p className="text-sm text-muted-foreground">
+                                                            Para: {lead.child_name}
+                                                            {lead.student_age != null && ` · ${lead.student_age} años`}
+                                                        </p>
+                                                    )}
+                                                    {!lead.is_for_child && lead.student_age != null && (
+                                                        <p className="text-sm text-muted-foreground">{lead.student_age} años</p>
                                                     )}
                                                 </div>
                                             </TableCell>

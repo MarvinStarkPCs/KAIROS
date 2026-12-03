@@ -113,6 +113,25 @@ class DemoLeadController extends Controller
     }
 
     /**
+     * Actualizar la edad del estudiante (el niño/a si la clase es para un hijo/a)
+     */
+    public function updateAge(Request $request, DemoLead $lead)
+    {
+        $validated = $request->validate([
+            'student_age' => ['nullable', 'integer', 'between:3,99'],
+        ], [
+            'student_age.integer' => 'La edad debe ser un número entero',
+            'student_age.between' => 'La edad debe estar entre 3 y 99 años',
+        ]);
+
+        $lead->update(['student_age' => $validated['student_age'] ?? null]);
+
+        flash_success('Edad actualizada exitosamente');
+
+        return redirect()->back();
+    }
+
+    /**
      * Eliminar un lead
      */
     public function destroy(DemoLead $lead)

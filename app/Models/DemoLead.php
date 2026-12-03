@@ -16,6 +16,7 @@ class DemoLead extends Model
         'phone',
         'is_for_child',
         'child_name',
+        'student_age',
         'instrument',
         'preferred_schedule',
         'message',
@@ -25,6 +26,7 @@ class DemoLead extends Model
 
     protected $casts = [
         'is_for_child' => 'boolean',
+        'student_age' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -44,7 +46,7 @@ class DemoLead extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'email', 'phone', 'instrument', 'status', 'notes'])
+            ->logOnly(['name', 'email', 'phone', 'child_name', 'student_age', 'instrument', 'status', 'notes'])
             ->logOnlyDirty()
             ->useLogName('demo_leads');
     }

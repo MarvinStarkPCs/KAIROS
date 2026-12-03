@@ -119,6 +119,7 @@ Route::middleware(['auth', 'verified', 'system.access', 'survey.required'])->gro
         Route::get('/{lead}', [AdminDemoLeadController::class, 'show'])->name('show');
         Route::patch('/{lead}/status', [AdminDemoLeadController::class, 'updateStatus'])->name('update-status');
         Route::patch('/{lead}/notes', [AdminDemoLeadController::class, 'updateNotes'])->name('update-notes');
+        Route::patch('/{lead}/age', [AdminDemoLeadController::class, 'updateAge'])->name('update-age');
         Route::delete('/{lead}', [AdminDemoLeadController::class, 'destroy'])->name('destroy');
     });
 

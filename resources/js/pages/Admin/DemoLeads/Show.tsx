@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowLeft, User, Mail, Phone, Clock, Calendar, MessageSquare, FileText, Save } from 'lucide-react';
+import { ArrowLeft, User, Mail, Phone, Clock, Calendar, MessageSquare, FileText, Save, Cake } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 
 interface DemoLead {
@@ -15,6 +16,7 @@ interface DemoLead {
     phone: string;
     is_for_child: boolean;
     child_name: string | null;
+    student_age: number | null;
     instrument: string;
     preferred_schedule: string | null;
     message: string | null;
@@ -38,6 +40,25 @@ export default function Show({ lead }: Props) {
     const { data: notesData, setData: setNotesData, patch: patchNotes, processing: processingNotes } = useForm({
         notes: lead.notes || '',
     });
+
+    const {
+        data: ageData,
+        setData: setAgeData,
+        patch: patchAge,
+        processing: processingAge,
+        errors: ageErrors,
+    } = useForm<{ student_age: string }>({
+        student_age: lead.student_age != null ? String(lead.student_age) : '',
+    });
+
+    const ageLabel = lead.is_for_child ? 'Edad del niño/a' : 'Edad del estudiante';
+
+    const handleAgeUpdate = (e: React.FormEvent) => {
+        e.preventDefault();
+        patchAge(`/admin/demo-leads/${lead.id}/age`, {
+            preserveScroll: true,
+        });
+    };
 
     const handleStatusUpdate = (e: React.FormEvent) => {
         e.preventDefault();
@@ -129,6 +150,20 @@ export default function Show({ lead }: Props) {
                                             <p className="text-base font-medium">{lead.child_name}</p>
                                         </div>
                                     )}
+
+                                    <div className="flex items-center gap-2">
+                                        <Cake className="h-4 w-4 text-muted-foreground" />
+                                        <div>
+                                            <Label className="text-sm font-medium text-muted-foreground">{ageLabel}</Label>
+                                            <p className="text-base font-medium">
+                                                {lead.student_age != null ? (
+                                                    `${lead.student_age} años`
+                                                ) : (
+                                                    <span className="text-muted-foreground">Sin registrar</span>
+                                                )}
+                                            </p>
+                                        </div>
+                                    </div>
 
                                     <div className="flex items-center gap-2">
                                         <Mail className="h-4 w-4 text-muted-foreground" />
@@ -277,6 +312,46 @@ export default function Show({ lead }: Props) {
 
                                     <Button type="submit" className="w-full" disabled={processingStatus}>
                                         {processingStatus ? 'Actualizando...' : 'Actualizar Estado'}
+                                    </Button>
+                                </form>
+                            </CardContent>
+                        </Card>
+
+                        {/* Edad del estudiante */}
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2">
+                                    <Cake className="h-5 w-5" />
+                                    {ageLabel}
+                                </CardTitle>
+                                <CardDescription>
+                                    Registra o corrige la edad para ubicarlo en el grupo adecuado
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <form onSubmit={handleAgeUpdate} className="space-y-4">
+                                    <div>
+                                        <Label htmlFor="student_age">Edad (años)</Label>
+                                        <Input
+                                            id="student_age"
+                                            type="number"
+                                            inputMode="numeric"
+                                            min={3}
+                                            max={99}
+                                            step={1}
+                                            value={ageData.student_age}
+                                            onChange={(e) => setAgeData('student_age', e.target.value)}
+                                            placeholder="Ej: 8"
+                                            className="mt-2"
+                                            aria-invalid={!!ageErrors.student_age}
+                                        />
+                                        {ageErrors.student_age && (
+                                            <p className="mt-1 text-sm text-destructive">{ageErrors.student_age}</p>
+                                        )}
+                                    </div>
+                                    <Button type="submit" className="w-full" disabled={processingAge}>
+                                        <Save className="mr-2 h-4 w-4" />
+                                        {processingAge ? 'Guardando...' : 'Guardar Edad'}
                                     </Button>
                                 </form>
                             </CardContent>

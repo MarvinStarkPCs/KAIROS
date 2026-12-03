@@ -25,6 +25,7 @@ class DemoLeadController extends Controller
             'phone' => 'required|string|max:20',
             'is_for_child' => 'required|boolean',
             'child_name' => 'nullable|required_if:is_for_child,true|string|max:255',
+            'student_age' => 'nullable|integer|between:3,99',
             'instrument' => 'required|string|max:120',
             'preferred_schedule' => 'nullable|string|max:255',
             'message' => 'nullable|string|max:1000',
@@ -35,8 +36,15 @@ class DemoLeadController extends Controller
             'phone.required' => 'El teléfono es obligatorio',
             'is_for_child.required' => 'Debes indicar para quién es la clase',
             'child_name.required_if' => 'El nombre del niño/a es obligatorio',
+            'student_age.integer' => 'La edad debe ser un número entero',
+            'student_age.between' => 'La edad debe estar entre 3 y 99 años',
             'instrument.required' => 'Debes seleccionar un instrumento',
         ]);
+
+        // La edad del formulario público es la del niño/a: solo aplica si la clase es para un hijo/a.
+        if (! $request->boolean('is_for_child')) {
+            $validated['student_age'] = null;
+        }
 
         try {
             $lead = DemoLead::create($validated);
