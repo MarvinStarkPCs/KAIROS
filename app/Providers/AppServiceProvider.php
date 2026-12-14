@@ -13,6 +13,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // MySQL compartido: reintenta la conexión si el servidor está saturado por un instante.
+        $this->app->bind('db.connector.mysql', \App\Database\RetryingMySqlConnector::class);
+
         // Registrar MailService como singleton para usar en toda la aplicación
         $this->app->singleton(\App\Services\MailService::class, function ($app) {
             return new \App\Services\MailService();
